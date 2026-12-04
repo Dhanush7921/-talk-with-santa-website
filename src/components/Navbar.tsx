@@ -1,6 +1,7 @@
 import { CalendarHeart, ChevronDown, Menu, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { asset, posterSrc } from '../config/site'
+import ThemeToggle from './ThemeToggle'
 
 type MenuId = 'meet' | 'features' | 'gallery'
 const ORDER: MenuId[] = ['meet', 'features', 'gallery']
@@ -140,7 +141,7 @@ export default function Navbar() {
   return (
     <header ref={header} className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5" style={{ animation: 'riseIn .9s var(--ease) .2s backwards' }}>
       <div className={`relative mx-auto grid h-[64px] max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 rounded-[22px] pl-4 pr-2.5 transition-all duration-500 sm:pl-5 ${scrolled ? 'glass-strong' : 'glass'}`}>
-        <a href="#home" aria-label="Talk with Santa — Tierra Automation home" className="flex items-center gap-3">
+        <a href="#home" aria-label="Talk with Santa — Tierra Automation home" className="flex items-center gap-3 rounded-xl transition-colors dark:bg-white/95 dark:px-2 dark:py-1">
           <Logo className="h-7 sm:h-8" />
         </a>
         <nav ref={nav} aria-label="Main" className="hidden justify-self-center lg:block"
@@ -196,8 +197,9 @@ export default function Navbar() {
           </div>
         </nav>
         <div className="flex items-center gap-2 justify-self-end">
-          <a href="#book" className="btn-primary !px-4 !py-2.5 !text-[14px] sm:!px-5">
-            <CalendarHeart size={17} aria-hidden /> <span>Book Now</span>
+          <ThemeToggle />
+          <a href="#book" className="btn-primary !px-3.5 !py-2.5 !text-[14px] sm:!px-5">
+            <CalendarHeart size={17} aria-hidden /> <span className="hidden min-[400px]:inline">Book Now</span>
           </a>
           <button className="grid h-10 w-10 place-items-center rounded-full bg-white/70 text-royal lg:hidden" aria-label={sheet ? 'Close menu' : 'Open menu'} aria-expanded={sheet} aria-controls="mobile-sheet" onClick={() => setSheet((v) => !v)}>
             {sheet ? <X size={20} /> : <Menu size={20} />}

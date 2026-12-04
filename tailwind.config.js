@@ -1,17 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         snow: '#FFFFFF',
-        frost: '#FFF8F8',
-        blush: '#FFE8EC',
-        rose: '#FFB8C1',
-        xred: '#C81732',
-        royal: '#8D1024',
-        gold: '#D4AF37',
-        ink: '#3A0D16',
+        frost: 'rgb(var(--c-frost) / <alpha-value>)',
+        blush: 'rgb(var(--c-blush) / <alpha-value>)',
+        rose: 'rgb(var(--c-rose) / <alpha-value>)',
+        xred: 'rgb(var(--c-xred) / <alpha-value>)',
+        royal: 'rgb(var(--c-royal) / <alpha-value>)',
+        gold: 'rgb(var(--c-gold) / <alpha-value>)',
+        ink: 'rgb(var(--c-ink) / <alpha-value>)',
+        emerald: '#0F6B4F',
+        midnight: '#0B1730',
       },
       fontFamily: {
         display: ['"Playfair Display"', 'Georgia', 'serif'],

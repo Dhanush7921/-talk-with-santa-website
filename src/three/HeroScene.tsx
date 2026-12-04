@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import { deviceTier } from '../lib/device'
+import { useTheme } from '../lib/theme'
 import { GiftBox } from './GiftBox'
 import { createMaterials, disposeMaterials, type Mats } from './materials'
 import { bindGlobalInput, globalInput } from './pointer'
@@ -16,16 +17,17 @@ export function useMats() {
 }
 
 export function StudioLights({ shadows }: { shadows: boolean }) {
+  const dark = useTheme() === 'dark'
   return (
     <>
-      <hemisphereLight args={['#fff6f7', '#f1d6dc', 0.7]} />
+      <hemisphereLight args={dark ? ['#7f9cd6', '#1b2a4a', 0.55] : ['#fff6f7', '#f1d6dc', 0.7]} />
       <directionalLight
-        position={[3.5, 6, 4.5]} intensity={2.1} color="#fff1e6" castShadow={shadows}
+        position={[3.5, 6, 4.5]} intensity={dark ? 1.25 : 2.1} color={dark ? '#cfdcff' : '#fff1e6'} castShadow={shadows}
         shadow-mapSize={[1024, 1024]} shadow-camera-left={-3} shadow-camera-right={3} shadow-camera-top={4} shadow-camera-bottom={-1} shadow-bias={-0.0004} shadow-normalBias={0.02}
       />
       {/* warm rim + cool fill for cinematic separation */}
-      <directionalLight position={[-4, 3, -3]} intensity={1.4} color="#ffc9a3" />
-      <pointLight position={[2.5, 2.2, 2.2]} intensity={6} distance={8} color="#ffd9c2" />
+      <directionalLight position={[-4, 3, -3]} intensity={dark ? 2 : 1.4} color={dark ? '#5cf0c0' : '#ffc9a3'} />
+      <pointLight position={[2.5, 2.2, 2.2]} intensity={dark ? 9 : 6} distance={8} color={dark ? '#ffc070' : '#ffd9c2'} />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={2.2} color="#ffffff" position={[0, 4, 3]} scale={[6, 2, 1]} />
         <Lightformer form="rect" intensity={1.4} color="#ffd6dc" position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[4, 3, 1]} />
@@ -79,12 +81,13 @@ export default function HeroScene({ ctl, onPoke }: { ctl: MutableRefObject<Santa
   const mats = useMats()
   const [tier] = useState(deviceTier)
   const intro = useRef(0)
+  const dark = useTheme() === 'dark'
   useEffect(bindGlobalInput, [])
   const { gl } = useThree()
   useEffect(() => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05 }, [gl])
   return (
     <>
-      <fog attach="fog" args={['#fff1f4', 9, 24]} />
+      <fog attach="fog" args={[dark ? '#0f1f3d' : '#fff1f4', 9, 24]} />
       <StudioLights shadows={tier === 'high'} />
       <CameraRig base={HERO_CAM} intro={intro} />
       <Santa mats={mats} ctl={ctl} detail={tier === 'low' ? 'low' : 'high'} onPoke={onPoke} />

@@ -48,10 +48,30 @@ test('cinematic intro plays once per session, can be skipped and replayed', asyn
   await expect(page.getByTestId('intro')).toBeVisible()
 })
 
-test('intro finishes by itself within ~7.5s', async ({ page }) => {
+test('intro film plays and hands over to the homepage by itself', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByTestId('intro')).toBeVisible()
-  await expect(page.getByTestId('intro')).toBeHidden({ timeout: 9000 })
+  await expect(page.getByTestId('intro')).toBeHidden({ timeout: 16000 })
+  await expect(page.locator('h1')).toBeVisible()
+})
+
+test('intro video files are served in both orientations', async ({ request }) => {
+  for (const p of ['video/intro-1080p.mp4', 'video/intro-portrait-1080.mp4', 'video/intro-poster.jpg']) {
+    const r = await request.get(p)
+    expect(r.status(), p).toBe(200)
+  }
+})
+
+test('day/night theme switch toggles, animates and is remembered', async ({ page }) => {
+  await page.goto('./?nointro')
+  const sw = page.getByRole('switch', { name: /theme/i })
+  const html = page.locator('html')
+  const startDark = await html.evaluate((el) => el.classList.contains('dark'))
+  await sw.click()
+  await expect(html).toHaveClass(startDark ? /^(?!.*\bdark\b)/ : /\bdark\b/)
+  await page.reload()
+  expect(await html.evaluate((el) => el.classList.contains('dark'))).toBe(!startDark)
+  await expect(page.getByTestId('winter-backdrop')).toBeAttached()
 })
 
 test('3D Santa renders on a WebGL canvas and snow never blocks clicks', async ({ page }) => {
@@ -81,10 +101,10 @@ test('booking form validates and opens a pre-filled WhatsApp enquiry', async ({ 
   await expect(form.getByLabel('Full name')).toBeFocused()
 
   await form.getByLabel('Full name').fill('Priya Sharma')
-  await form.getByLabel('Phone number').fill('98765 43210')
-  await form.getByLabel('City').fill('Visakhapatnam')
-  await form.getByLabel('Quantity required').fill('2')
-  await form.getByLabel('Intended use').selectOption('Shopping mall')
+  await form.getByLabel('Mobile number').fill('98765 43210')
+  await form.getByLabel('Location').fill('Visakhapatnam')
+  await expect(form.getByLabel(/quantity/i)).toHaveCount(0)
+  await expect(form.getByLabel(/intended use/i)).toHaveCount(0)
   await form.getByLabel('Additional message (optional)').fill('Need it by <b>20 Dec</b> & setup help')
   await form.getByRole('button', { name: /continue on whatsapp/i }).click()
 
@@ -94,9 +114,9 @@ test('booking form validates and opens a pre-filled WhatsApp enquiry', async ({ 
   expect(url.origin + url.pathname).toBe('https://wa.me/919100011109')
   const text = url.searchParams.get('text')!
   expect(text).toContain('Name: Priya Sharma')
-  expect(text).toContain('Phone: 9876543210')
-  expect(text).toContain('Quantity required: 2')
-  expect(text).toContain('Intended use: Shopping mall')
+  expect(text).toContain('Mobile: 9876543210')
+  expect(text).toContain('Location: Visakhapatnam')
+  expect(text).toContain('Message: Need it by')
   expect(text).not.toContain('<b>')
   await expect(page.getByRole('status')).toContainText('tap Send in WhatsApp')
   await expect(page.getByRole('status')).toContainText('subject to confirmation')

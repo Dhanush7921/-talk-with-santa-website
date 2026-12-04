@@ -6,7 +6,7 @@
   },
   "overrides": [
     {
-      "files": ["src/three/**/*.tsx"],
+      "files": ["src/three/**/*.tsx", "src/film/**/*.tsx"],
       "rules": {
         "react/immutability": "off",
         "react/refs": "off",

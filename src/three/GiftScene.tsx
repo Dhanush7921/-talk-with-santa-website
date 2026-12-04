@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import * as THREE from 'three'
 import { deviceTier } from '../lib/device'
+import { useTheme } from '../lib/theme'
 import { GiftBox } from './GiftBox'
 import { StudioLights, useMats } from './HeroScene'
 import { globalInput } from './pointer'
@@ -16,6 +17,7 @@ export default function GiftScene({ open, reduced }: { open: MutableRefObject<nu
   const bow = useRef<THREE.Group>(null)
   const { gl, camera } = useThree()
   const [tier] = useState(deviceTier)
+  const dark = useTheme() === 'dark'
   const tmp = useMemo(() => new THREE.Vector3(), [])
   useEffect(() => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.08 }, [gl])
 
@@ -34,7 +36,7 @@ export default function GiftScene({ open, reduced }: { open: MutableRefObject<nu
 
   return (
     <>
-      <fog attach="fog" args={['#fff3f5', 7, 18]} />
+      <fog attach="fog" args={[dark ? '#0f1f3d' : '#fff3f5', 7, 18]} />
       <StudioLights shadows={tier === 'high'} />
       <SnowGround mats={mats} radius={12} />
       <group ref={group}>

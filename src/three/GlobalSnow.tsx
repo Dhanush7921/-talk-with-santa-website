@@ -26,6 +26,8 @@ export default function GlobalSnow() {
         style={{ pointerEvents: 'none' }}
       >
         <SnowPoints count={count} frozen={reduced} opacity={0.9} />
+        {/* fine, plain powder snow */}
+        <SnowPoints count={Math.round(count * 1.4)} frozen={reduced} opacity={0.75} size={0.32} plain cameraParallax={false} />
       </Canvas>
     </div>
   )

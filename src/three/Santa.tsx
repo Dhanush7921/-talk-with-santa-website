@@ -92,13 +92,15 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
       beardPuff: new THREE.SphereGeometry(1, detail === 'high' ? 12 : 8, detail === 'high' ? 10 : 6),
       buckle: new THREE.TorusGeometry(0.1, 0.022, 8, 4),
       glassRing: new THREE.TorusGeometry(0.074, 0.007, 8, 32),
+      goldBand: new THREE.TorusGeometry(1, 0.012, 6, s(64)),
+      curl: fluffify(new THREE.SphereGeometry(0.07, 12, 10), 0.03, 18),
     }
   }, [detail, s])
 
   useEffect(() => () => { Object.values(geo).forEach((g) => g.dispose()) }, [geo])
 
   // fluffy beard: instanced puffs filling a teardrop volume under the face
-  const beardCount = detail === 'high' ? 260 : 150
+  const beardCount = detail === 'high' ? 340 : 170
   useLayoutEffect(() => {
     const mesh = beardRef.current
     if (!mesh) return
@@ -109,9 +111,9 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
     for (let i = 0; i < beardCount; i++) {
       const h = Math.pow(rnd(), 0.85)
       const th = (rnd() * 2 - 1) * 1.8
-      const r = 0.3 * (1 - 0.55 * h) * (0.9 + rnd() * 0.14)
-      let y = -0.07 - h * 0.44
-      if (Math.abs(th) < 0.55 && h < 0.12) y -= 0.07 // keep mouth area clear
+      const r = 0.32 * (1 - 0.5 * h) * (0.9 + rnd() * 0.14)
+      let y = -0.07 - h * 0.5
+      if (Math.abs(th) < 0.6 && h < 0.16) y -= 0.09 // keep the smile visible
       p.set(r * Math.sin(th), y, r * Math.cos(th) * 0.95 + 0.03 + h * 0.07)
       const size = 0.078 * (1 - 0.45 * h) * (0.7 + rnd() * 0.6)
       sc.set(size, size * (1.05 + rnd() * 0.3), size)
@@ -219,6 +221,7 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
             <capsuleGeometry args={[0.103, 0.2, 6, s(18)]} />
           </mesh>
           <mesh geometry={geo.cuff} material={mats.fur} position={[0, -0.29, 0]} rotation={[Math.PI / 2, 0, 0]} />
+          <mesh geometry={geo.goldBand} material={mats.embroidery} position={[0, -0.225, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.108, 0.108, 1]} />
           <group ref={isRight ? rHand : undefined} position={[0, -0.39, 0]}>
             <mesh castShadow material={mats.glove} scale={[1, 1.12, 0.78]}>
               <sphereGeometry args={[0.1, s(22), s(16)]} />
@@ -254,6 +257,7 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
         <group ref={torso}>
           <mesh castShadow receiveShadow geometry={geo.body} material={mats.velvet} />
           <mesh geometry={geo.coatTrim} material={mats.fur} position={[0, 0.6, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.06, 1.06, 1]} />
+          <mesh geometry={geo.goldBand} material={mats.embroidery} position={[0, 0.7, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.54, 0.54, 1]} />
           <mesh geometry={geo.stripe} material={mats.fur} position={[0, 1.0, 0.555]} rotation={[-0.16, 0, 0]} scale={[1, 1, 0.5]} />
           {/* belt + gold buckle */}
           <mesh castShadow material={mats.belt} position={[0, 0.84, 0]}>
@@ -280,6 +284,9 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
             <mesh geometry={geo.hair} material={mats.beard} position={[-0.25, -0.02, -0.06]} />
             <mesh geometry={geo.hair} material={mats.beard} position={[0.25, -0.02, -0.06]} />
             <mesh geometry={geo.hair} material={mats.beard} position={[0, 0.0, -0.2]} scale={1.6} />
+            {[[-0.3, -0.1, 0.02], [0.3, -0.1, 0.02], [-0.29, 0.05, -0.08], [0.29, 0.05, -0.08], [-0.24, -0.18, 0.08], [0.24, -0.18, 0.08]].map((p, i) => (
+              <mesh key={i} geometry={geo.curl} material={mats.beard} position={p as [number, number, number]} />
+            ))}
             {/* cheeks + nose */}
             <mesh material={mats.cheek} position={[-0.165, -0.045, 0.215]}><sphereGeometry args={[0.072, 16, 12]} /></mesh>
             <mesh material={mats.cheek} position={[0.165, -0.045, 0.215]}><sphereGeometry args={[0.072, 16, 12]} /></mesh>
@@ -314,6 +321,8 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
               <mesh ref={mouth} material={mats.mouth} position={[0, -0.15, 0.255]} scale={[1.25, 0.3, 0.5]}>
                 <sphereGeometry args={[0.06, 20, 14]} />
               </mesh>
+              <mesh material={mats.teeth} position={[0, -0.133, 0.282]} scale={[1, 0.32, 0.4]}><sphereGeometry args={[0.052, 16, 10]} /></mesh>
+              <mesh material={mats.tongue} position={[0, -0.168, 0.278]} scale={[1, 0.35, 0.4]}><sphereGeometry args={[0.04, 14, 10]} /></mesh>
             </group>
             {/* beard */}
             <mesh geometry={geo.beardCore} material={mats.beard} position={[0, -0.24, 0.05]} scale={[1, 1.15, 0.82]} />
@@ -324,6 +333,7 @@ export function Santa({ mats, ctl, animate = true, detail = 'high', onPoke, ...r
             {/* hat */}
             <group position={[0, 0.16, -0.01]} rotation={[-0.12, 0, 0]}>
               <mesh geometry={geo.hatBand} material={mats.fur} rotation={[Math.PI / 2, 0, 0]} />
+              <mesh geometry={geo.goldBand} material={mats.embroidery} position={[0, 0.085, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.27, 0.27, 1]} />
               <group ref={hat}>
                 <group rotation={[0, 2.5, 0]}>
                   <mesh castShadow geometry={geo.hatCone} material={mats.velvet} />

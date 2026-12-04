@@ -69,7 +69,7 @@ export default function Hero() {
         </div>
 
         {/* Copy */}
-        <div className="relative z-10 order-1 pt-6 text-center lg:order-2 lg:pt-0 lg:text-left">
+        <div className="hero-scrim relative z-10 order-1 pt-6 text-center lg:order-2 lg:pt-0 lg:text-left">
           <p className="eyebrow reveal in-view" style={{ ['--d' as string]: '.2s' }}>
             <Sparkles size={14} aria-hidden /> AI Talking &amp; Gifting Santa
           </p>

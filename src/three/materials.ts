@@ -36,8 +36,8 @@ export function fluffify<T extends THREE.BufferGeometry>(geo: T, amount = 0.03, 
 export function createMaterials() {
   return {
     velvet: new THREE.MeshPhysicalMaterial({
-      color: '#b3112b', roughness: 0.72, metalness: 0,
-      sheen: 1, sheenRoughness: 0.42, sheenColor: new THREE.Color('#ff7a8f'),
+      color: '#9e0f26', roughness: 0.68, metalness: 0,
+      sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color('#ff6f86'), clearcoat: 0.08, clearcoatRoughness: 0.8,
     }),
     velvetDark: new THREE.MeshPhysicalMaterial({
       color: '#8d1024', roughness: 0.75, sheen: 1, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ff6b80'),
@@ -49,10 +49,13 @@ export function createMaterials() {
       color: '#ffffff', roughness: 0.95, sheen: 0.8, sheenRoughness: 0.6, sheenColor: new THREE.Color('#fff4f6'),
     }),
     skin: new THREE.MeshPhysicalMaterial({
-      color: '#f5c4a6', roughness: 0.55, sheen: 0.5, sheenColor: new THREE.Color('#ff9a8a'), clearcoat: 0.15, clearcoatRoughness: 0.6,
+      color: '#f7c9ad', roughness: 0.5, sheen: 0.6, sheenColor: new THREE.Color('#ff9a8a'), clearcoat: 0.15, clearcoatRoughness: 0.6,
     }),
-    cheek: new THREE.MeshPhysicalMaterial({ color: '#f49a92', roughness: 0.55, transparent: true, opacity: 0.85 }),
-    nose: new THREE.MeshPhysicalMaterial({ color: '#ee9d8d', roughness: 0.4, clearcoat: 0.4 }),
+    cheek: new THREE.MeshPhysicalMaterial({ color: '#f38a86', roughness: 0.5, transparent: true, opacity: 0.9 }),
+    teeth: new THREE.MeshPhysicalMaterial({ color: '#fffaf2', roughness: 0.25, clearcoat: 0.6 }),
+    tongue: new THREE.MeshStandardMaterial({ color: '#d9506a', roughness: 0.5 }),
+    embroidery: new THREE.MeshStandardMaterial({ color: '#e8c25e', roughness: 0.3, metalness: 0.9, emissive: '#3a2a00', emissiveIntensity: 0.25 }),
+    nose: new THREE.MeshPhysicalMaterial({ color: '#f29a8c', roughness: 0.35, clearcoat: 0.6, sheen: 0.5, sheenColor: new THREE.Color('#ffb0a0') }),
     eyeWhite: new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.15, clearcoat: 1 }),
     pupil: new THREE.MeshPhysicalMaterial({ color: '#2a1810', roughness: 0.1, clearcoat: 1 }),
     mouth: new THREE.MeshStandardMaterial({ color: '#7a1b25', roughness: 0.6 }),

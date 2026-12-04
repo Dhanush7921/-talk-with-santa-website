@@ -10,6 +10,7 @@ uniform float uSize;
 uniform vec3 uBox;
 uniform float uScroll;
 uniform float uWind;
+uniform vec3 uOrigin;
 attribute vec3 aSeed;   // x: fall speed, y: phase, z: size
 varying float vAlpha;
 varying float vSoft;
@@ -23,6 +24,10 @@ void main() {
   p.x += sin(t * 0.55 * (0.6 + aSeed.y) + aSeed.y * 6.2831 + p.y * 0.3) * 0.45;
   p.x = mod(p.x + t * uWind * (0.4 + aSeed.x * 0.5) + uBox.x * 0.5, uBox.x) - uBox.x * 0.5;
   p.z += cos(t * 0.4 + aSeed.y * 4.0) * 0.25;
+  // keep the volume wrapped around uOrigin (lets a moving camera fly through world-fixed snow)
+  vec3 rel = p - uOrigin;
+  rel = mod(rel + uBox * 0.5, uBox) - uBox * 0.5;
+  p = rel + uOrigin;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   float depth = -mv.z;
@@ -35,6 +40,7 @@ void main() {
 
 const frag = /* glsl */ `
 uniform float uOpacity;
+uniform float uPlain;
 varying float vAlpha;
 varying float vSoft;
 varying float vRot;
@@ -48,6 +54,7 @@ void main() {
   float crisp = smoothstep(0.5, 0.0, d) * (0.45 + 0.55 * arms) + smoothstep(0.18, 0.0, d);
   float soft = smoothstep(0.5, 0.05, d) * 0.75;
   float shape = mix(clamp(crisp, 0.0, 1.0), soft, clamp(vSoft + 0.35, 0.0, 1.0));
+  shape = mix(shape, smoothstep(0.5, 0.15, d), uPlain);
   if (shape < 0.01) discard;
   // white core with a cool grey rim so flakes read on white pages
   vec3 col = mix(vec3(0.66, 0.72, 0.83), vec3(1.0), smoothstep(0.42, 0.08, d));
@@ -63,6 +70,9 @@ type Props = {
   frozen?: boolean
   scrollParallax?: boolean
   cameraParallax?: boolean
+  plain?: boolean
+  /** called each frame to place the snow volume (e.g. around a flying camera) */
+  origin?: (out: THREE.Vector3, camera: THREE.Camera) => void
 }
 
 /** GPU particle snowfall with real XYZ positions and perspective. */
@@ -73,7 +83,7 @@ function prng(seed: number) {
 
 const DEFAULT_BOX: [number, number, number] = [34, 26, 26]
 
-export function SnowPoints({ count, box = DEFAULT_BOX, size = 1, opacity = 1, frozen = false, scrollParallax = true, cameraParallax = true }: Props) {
+export function SnowPoints({ count, box = DEFAULT_BOX, size = 1, opacity = 1, frozen = false, scrollParallax = true, cameraParallax = true, plain = false, origin }: Props) {
   const ref = useRef<THREE.Points>(null)
   const { geometry, material } = useMemo(() => {
     const rnd = prng(count * 31 + 7)
@@ -104,10 +114,12 @@ export function SnowPoints({ count, box = DEFAULT_BOX, size = 1, opacity = 1, fr
         uScroll: { value: 0 },
         uWind: { value: 0.35 },
         uOpacity: { value: opacity },
+        uPlain: { value: plain ? 1 : 0 },
+        uOrigin: { value: new THREE.Vector3() },
       },
     })
     return { geometry: g, material: m }
-  }, [count, box, size, opacity])
+  }, [count, box, size, opacity, plain])
 
   useEffect(() => () => { geometry.dispose(); material.dispose() }, [geometry, material])
 
@@ -116,6 +128,7 @@ export function SnowPoints({ count, box = DEFAULT_BOX, size = 1, opacity = 1, fr
     u.uPixelRatio.value = state.gl.getPixelRatio()
     if (!frozen) u.uTime.value += Math.min(dt, 0.05)
     if (scrollParallax) u.uScroll.value = globalInput.scroll * 0.004
+    if (origin) origin(u.uOrigin.value, state.camera)
     if (!cameraParallax) return
     // camera parallax from pointer
     const cam = state.camera

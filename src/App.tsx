@@ -6,6 +6,7 @@ import Gallery from './components/Gallery'
 import Gifting from './components/Gifting'
 import Hero from './components/Hero'
 import Navbar from './components/Navbar'
+import WinterBackdrop from './components/WinterBackdrop'
 import { IdealFor, LimitedStock, VideoShowcase } from './components/Sections'
 import { HowItWorks, MeetSanta, TalkingSanta } from './components/Story'
 import { useGlobalReveal } from './lib/hooks'
@@ -49,6 +50,7 @@ export default function App() {
     <>
       <a href="#main" className="sr-only z-[100] rounded-lg bg-white px-4 py-2 text-royal focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
       {intro && <Suspense fallback={<div className="fixed inset-0 z-[90] bg-[#fff6f8]" />}><Intro onDone={done} /></Suspense>}
+      <WinterBackdrop />
       <Suspense fallback={null}><GlobalSnow /></Suspense>
       <Navbar />
       <main id="main">

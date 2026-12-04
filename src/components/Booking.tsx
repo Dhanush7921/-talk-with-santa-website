@@ -3,12 +3,9 @@ import { useId, useState } from 'react'
 import { CONTACT, telHref, waHref } from '../config/site'
 import { SectionHead } from './Story'
 
-const USES = ['Home / family', 'Christmas party or celebration', 'Shopping mall', 'School', 'Corporate event', 'Restaurant / business', 'Event organizer', 'Other']
-const METHODS = ['WhatsApp', 'Phone call']
-
-type Form = { name: string; phone: string; city: string; qty: string; use: string; method: string; message: string }
+type Form = { name: string; phone: string; location: string; message: string }
 type Errors = Partial<Record<keyof Form, string>>
-const EMPTY: Form = { name: '', phone: '', city: '', qty: '1', use: '', method: 'WhatsApp', message: '' }
+const EMPTY: Form = { name: '', phone: '', location: '', message: '' }
 
 /** Strip control characters and collapse whitespace — the value only ever goes into a URL-encoded WhatsApp text. */
 const clean = (v: string, max: number) =>
@@ -22,11 +19,7 @@ export function validate(f: Form): Errors {
   else if (!/^[\p{L}][\p{L}\s.'-]*$/u.test(name)) e.name = 'Use letters, spaces, dots or hyphens only.'
   const digits = f.phone.replace(/[\s()-]/g, '')
   if (!/^(\+?91)?[6-9]\d{9}$/.test(digits)) e.phone = 'Enter a valid 10-digit Indian mobile number.'
-  if (clean(f.city, 50).length < 2) e.city = 'Please enter your city.'
-  const q = Number(f.qty)
-  if (!Number.isInteger(q) || q < 1 || q > 500) e.qty = 'Enter a quantity between 1 and 500.'
-  if (!USES.includes(f.use)) e.use = 'Please choose how you’ll use Santa.'
-  if (!METHODS.includes(f.method)) e.method = 'Choose a contact method.'
+  if (clean(f.location, 80).length < 2) e.location = 'Please enter your location.'
   if (f.message.length > 500) e.message = 'Please keep the message under 500 characters.'
   return e
 }
@@ -36,11 +29,8 @@ export function buildMessage(f: Form) {
     'Hello Tierra Automation! I would like to enquire about the Talk with Santa – AI Talking & Gifting Santa (Christmas 2026).',
     '',
     `Name: ${clean(f.name, 60)}`,
-    `Phone: ${f.phone.replace(/[\s()-]/g, '')}`,
-    `City: ${clean(f.city, 50)}`,
-    `Quantity required: ${Number(f.qty)}`,
-    `Intended use: ${f.use}`,
-    `Preferred contact: ${f.method}`,
+    `Mobile: ${f.phone.replace(/[\s()-]/g, '')}`,
+    `Location: ${clean(f.location, 80)}`,
   ]
   const msg = clean(f.message, 500)
   if (msg) lines.push(`Message: ${msg}`)
@@ -53,7 +43,7 @@ export default function Booking() {
   const [errors, setErrors] = useState<Errors>({})
   const [link, setLink] = useState<string | null>(null)
   const uid = useId()
-  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setF((p) => ({ ...p, [k]: e.target.value }))
     if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined }))
   }
@@ -107,24 +97,10 @@ export default function Booking() {
           <p id={`${uid}-formnote`} className="mt-1 text-[13.5px] text-ink/60">All fields except the message are required.</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {field('name', 'Full name', <input {...a11y('name')} className="input" autoComplete="name" maxLength={60} value={f.name} onChange={set('name')} placeholder="e.g. Priya Sharma" />)}
-            {field('phone', 'Phone number', <input {...a11y('phone')} className="input" type="tel" inputMode="tel" autoComplete="tel" maxLength={16} value={f.phone} onChange={set('phone')} placeholder="98765 43210" />)}
-            {field('city', 'City', <input {...a11y('city')} className="input" autoComplete="address-level2" maxLength={50} value={f.city} onChange={set('city')} placeholder="e.g. Visakhapatnam" />)}
-            {field('qty', 'Quantity required', <input {...a11y('qty')} className="input" type="number" inputMode="numeric" min={1} max={500} step={1} value={f.qty} onChange={set('qty')} />)}
-            {field('use', 'Intended use', (
-              <select {...a11y('use')} className="input" value={f.use} onChange={set('use')}>
-                <option value="" disabled>Select…</option>
-                {USES.map((u) => <option key={u}>{u}</option>)}
-              </select>
-            ))}
-            {field('method', 'Preferred contact method', (
-              <div role="radiogroup" aria-labelledby={`${uid}-method-label`} className="grid grid-cols-2 gap-2" id={`${uid}-method`} tabIndex={-1}>
-                {METHODS.map((m) => (
-                  <label key={m} className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-3 text-[14px] font-medium transition ${f.method === m ? 'border-xred bg-blush text-royal' : 'border-rose/70 bg-white/70 text-ink/75 hover:border-xred/60'}`}>
-                    <input type="radio" name="method" value={m} checked={f.method === m} onChange={set('method')} className="sr-only" />{m}
-                  </label>
-                ))}
-              </div>
-            ))}
+            {field('phone', 'Mobile number', <input {...a11y('phone')} className="input" type="tel" inputMode="tel" autoComplete="tel" maxLength={16} value={f.phone} onChange={set('phone')} placeholder="98765 43210" />)}
+            <div className="sm:col-span-2">
+              {field('location', 'Location', <input {...a11y('location')} className="input" autoComplete="address-level2" maxLength={80} value={f.location} onChange={set('location')} placeholder="City / area, e.g. Visakhapatnam" />)}
+            </div>
             <div className="sm:col-span-2">
               {field('message', 'Additional message (optional)', <textarea {...a11y('message')} className="input resize-none" rows={4} maxLength={500} value={f.message} onChange={set('message')} placeholder="Event date, venue, questions…" />, `${f.message.length}/500`)}
             </div>

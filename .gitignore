@@ -13,3 +13,5 @@ blob-report/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+render/
+masters/
