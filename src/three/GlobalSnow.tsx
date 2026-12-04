@@ -1,5 +1,5 @@
 import { Canvas } from '@react-three/fiber'
-import { useState } from 'react'
+import { Component, useState, type ReactNode } from 'react'
 import { deviceTier, hasWebGL } from '../lib/device'
 import { useOverlayOpen, usePageVisible, usePrefersReducedMotion } from '../lib/hooks'
 import { SnowPoints } from './Snow'
@@ -8,7 +8,18 @@ import { SnowPoints } from './Snow'
  * Site-wide 3D snowfall. A fixed, transparent canvas with pointer-events: none,
  * so it never blocks text, buttons, forms, scrolling or touch.
  */
+class SnowBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() { return { failed: true } }
+  componentDidCatch(err: unknown) { console.warn('[snow] using CSS fallback:', err) }
+  render() { return this.state.failed ? <CssSnowFallback /> : this.props.children }
+}
+
 export default function GlobalSnow() {
+  return <SnowBoundary><GlobalSnowCanvas /></SnowBoundary>
+}
+
+function GlobalSnowCanvas() {
   const [ok] = useState(hasWebGL)
   const [tier] = useState(deviceTier)
   const reduced = usePrefersReducedMotion()
@@ -35,7 +46,7 @@ export default function GlobalSnow() {
 
 function CssSnowFallback() {
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[35] opacity-60"
+    <div aria-hidden="true" data-testid="global-snow" className="pointer-events-none fixed inset-0 z-[35] opacity-60"
       style={{
         backgroundImage:
           'radial-gradient(2px 2px at 20px 30px, #c9d3e3, transparent), radial-gradient(3px 3px at 120px 80px, #d8deea, transparent), radial-gradient(2px 2px at 220px 160px, #c9d3e3, transparent)',
