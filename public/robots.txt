@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dhanush7921.github.io/talk-with-santa-website/sitemap.xml
