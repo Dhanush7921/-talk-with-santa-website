@@ -1,0 +1,12 @@
+{
+  "name": "Talk with Santa — Tierra Automation",
+  "short_name": "Talk with Santa",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFF8F8",
+  "theme_color": "#C81732",
+  "icons": [
+    { "src": "brand/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
