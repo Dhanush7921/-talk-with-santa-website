@@ -49,7 +49,7 @@ export default function Intro({ onDone }: { onDone: () => void }) {
           muted playsInline autoPlay preload="auto" aria-label="This Christmas, Santa Talks Back — opening film"
           onEnded={finish} onError={() => setFailed(true)} data-testid="intro-video" />
       ) : <LiteIntro />}
-      <button onClick={finish} autoFocus className="glass absolute right-5 top-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-semibold text-royal">
+      <button onClick={finish} autoFocus className="glass absolute right-5 top-5 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-[14px] font-semibold text-[#8e0b22]">
         Skip intro <SkipForward size={16} aria-hidden />
       </button>
       <a href="#book" onClick={finish} className="btn-primary absolute bottom-6 right-5 !py-2.5 !text-[14px]">Book now</a>
@@ -60,13 +60,13 @@ export default function Intro({ onDone }: { onDone: () => void }) {
 /** Lightweight intro for low-end / software-rendered devices: CSS gift box with golden light. */
 function LiteIntro() {
   return (
-    <div className="absolute inset-0 grid place-items-center bg-gradient-to-b from-white via-frost to-blush">
+    <div className="absolute inset-0 grid place-items-center bg-gradient-to-b from-[#fff8f2] via-[#ffecea] to-[#ffd9dd]">
       <div className="relative h-40 w-40" style={{ animation: 'riseIn 1s var(--ease) .3s both' }}>
         <div className="absolute -inset-16 rounded-full bg-gold/40 blur-3xl" style={{ animation: 'fadeIn 1s ease 2s both' }} />
-        <div className="absolute bottom-0 left-0 h-28 w-40 rounded-lg bg-gradient-to-b from-xred to-royal shadow-lift">
+        <div className="absolute bottom-0 left-0 h-28 w-40 rounded-lg bg-gradient-to-b from-[#c8102e] to-[#8e0b22] shadow-lift">
           <span className="absolute inset-y-0 left-1/2 w-6 -translate-x-1/2 bg-gold" />
         </div>
-        <div className="absolute left-[-8px] top-4 h-9 w-[176px] origin-bottom-left rounded-lg bg-gradient-to-b from-[#e0273f] to-xred shadow-md"
+        <div className="absolute left-[-8px] top-4 h-9 w-[176px] origin-bottom-left rounded-lg bg-gradient-to-b from-[#e0273f] to-[#c8102e] shadow-md"
           style={{ animation: 'lidOpen 1s var(--ease) 1.6s both' }}>
           <span className="absolute inset-y-0 left-1/2 w-7 -translate-x-1/2 bg-gold" />
         </div>

@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
 const BASE = `http://localhost:${PORT}/-talk-with-santa-website/`
-const gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+const gl: string[] = []
 
 export default defineConfig({
   testDir: './tests',

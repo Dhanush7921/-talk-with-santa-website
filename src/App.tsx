@@ -1,20 +1,12 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import AudioToggle from './components/AudioToggle'
+import Atmosphere from './components/Atmosphere'
 import Booking from './components/Booking'
-import { FloatingCTA, Footer } from './components/Footer'
+import { BottomNav, Footer } from './components/Chrome'
 import Gallery from './components/Gallery'
-import Gifting from './components/Gifting'
-import Hero from './components/Hero'
-import Navbar from './components/Navbar'
-import WinterBackdrop from './components/WinterBackdrop'
-import { IdealFor, LimitedStock, VideoShowcase } from './components/Sections'
-import { HowItWorks, MeetSanta, TalkingSanta } from './components/Story'
+import { Features, Hero, Sales, Story, Ticker } from './components/Sections'
 import { useGlobalReveal } from './lib/hooks'
-import { bindGlobalInput } from './three/pointer'
 
 const Intro = lazy(() => import('./components/Intro'))
-const GlobalSnow = lazy(() => import('./three/GlobalSnow'))
-
 const INTRO_KEY = 'tws-intro-seen'
 
 function shouldPlayIntro() {
@@ -23,13 +15,14 @@ function shouldPlayIntro() {
     if (q.has('nointro')) return false
     if (q.has('intro')) return true
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-    if (location.hash && location.hash !== '#home') return false // deep links go straight to content
+    if (location.hash && location.hash !== '#home') return false
     return sessionStorage.getItem(INTRO_KEY) !== '1'
   } catch {
     return false
   }
 }
 
+/* Customer flow: intro → hero promo → advertising → features → sales → book → WhatsApp */
 export default function App() {
   const [intro, setIntro] = useState(shouldPlayIntro)
   useGlobalReveal()
@@ -38,8 +31,6 @@ export default function App() {
     document.body.classList.add('no-scroll')
     return () => document.body.classList.remove('no-scroll')
   }, [intro])
-  useEffect(bindGlobalInput, [])
-
   const done = useCallback(() => {
     try { sessionStorage.setItem(INTRO_KEY, '1') } catch { /* storage unavailable */ }
     setIntro(false)
@@ -48,26 +39,22 @@ export default function App() {
 
   return (
     <>
-      <a href="#main" className="sr-only z-[100] rounded-lg bg-white px-4 py-2 text-royal focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      {intro && <Suspense fallback={<div className="fixed inset-0 z-[90] bg-[#fff6f8]" />}><Intro onDone={done} /></Suspense>}
-      <WinterBackdrop />
-      <Suspense fallback={null}><GlobalSnow /></Suspense>
-      <Navbar />
+      <a href="#main" className="sr-only z-[100] rounded-lg bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
+      {intro && <Suspense fallback={<div className="fixed inset-0 z-[90] bg-[#1b0508]" />}><Intro onDone={done} /></Suspense>}
+      <Atmosphere />
       <main id="main">
-        <Hero />
-        <MeetSanta />
-        <TalkingSanta />
-        <Gifting />
-        <HowItWorks />
+        {/* hero video starts only after the intro has finished — never two videos at once */}
+        <Hero videoEnabled={!intro} />
+        <Ticker />
         <Gallery />
-        <VideoShowcase />
-        <IdealFor />
-        <LimitedStock />
+        <Story />
+        <Features />
+        <Sales />
+        <Ticker tone="gold" />
         <Booking />
       </main>
       <Footer onReplayIntro={replay} />
-      <FloatingCTA />
-      <AudioToggle />
+      <BottomNav />
     </>
   )
 }
