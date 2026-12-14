@@ -16,7 +16,7 @@ for (const path of ['/', '/academy/', '/academy/courses/']) {
     await expect(fab).toContainText('Limited Stock Available')
     const img = shadow(page).locator('img.santa')
     await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 15000 }).toBeGreaterThan(0)
-    const box = (await img.boundingBox())!
+    const box = { height: await img.evaluate((i: HTMLImageElement) => i.offsetHeight) } // layout size, ignores bob rotation
     const vp = page.viewportSize()!
     const mobile = vp.width < 768
     // requested icon size: ~150–180px desktop, ~90–110px mobile (bob animation can shift ±a few px)
