@@ -6,6 +6,7 @@ import VideoStage, { type VideoStageHandle } from './VideoStage'
 
 /** Full-bleed responsive background art with optional scroll parallax. */
 export function BgArt({ name, alt = '', parallax = 0, position = 'center', className = '' }: { name: string; alt?: string; parallax?: number; position?: string; className?: string }) {
+  // className animates the wrapper; parallax moves the image itself, so they never fight over `transform`
   const ref = useRef<HTMLImageElement>(null)
   useEffect(() => {
     if (!parallax || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -23,11 +24,13 @@ export function BgArt({ name, alt = '', parallax = 0, position = 'center', class
     return () => { cancelAnimationFrame(raf); window.removeEventListener('scroll', on) }
   }, [parallax])
   return (
-    <picture>
-      <source type="image/avif" srcSet={imgSet(name, [960, 1672], 'avif')} sizes="100vw" />
-      <img ref={ref} src={img(name, 1672)} srcSet={imgSet(name, [960, 1672])} sizes="100vw" alt={alt} decoding="async"
-        className={`absolute inset-0 -z-20 h-full w-full object-cover will-change-transform ${className}`} style={{ objectPosition: position, transform: parallax ? 'scale(1.12)' : undefined }} />
-    </picture>
+    <div aria-hidden={!alt} className={`absolute inset-0 -z-20 overflow-hidden ${className}`}>
+      <picture>
+        <source type="image/avif" srcSet={imgSet(name, [960, 1672], 'avif')} sizes="100vw" />
+        <img ref={ref} src={img(name, 1672)} srcSet={imgSet(name, [960, 1672])} sizes="100vw" alt={alt} decoding="async"
+          className="absolute inset-0 h-full w-full object-cover will-change-transform" style={{ objectPosition: position, transform: parallax ? 'scale(1.12)' : undefined }} />
+      </picture>
+    </div>
   )
 }
 
@@ -46,11 +49,11 @@ export function HurryBadge({ className = '' }: { className?: string }) {
 }
 
 /* ─────────────── 02 · HERO ─────────────── */
-export function Hero({ videoEnabled }: { videoEnabled: boolean }) {
+export function Hero({ videoEnabled, introActive = false }: { videoEnabled: boolean; introActive?: boolean }) {
   const stage = useRef<VideoStageHandle>(null)
   return (
-    <section id="home" aria-labelledby="hero-title" className="relative isolate overflow-hidden text-white">
-      <BgArt name="bg-hero" parallax={0.18} position="60% 70%" className="animate-[kenburns_2.4s_cubic-bezier(.22,1,.36,1)_both]" />
+    <section id="home" aria-labelledby="hero-title" data-intro={introActive ? 'on' : 'off'} className="relative isolate overflow-hidden text-white">
+      <BgArt name="bg-hero" parallax={0.18} position="60% 70%" className="hero-kenburns" />
       {/* veils, aurora, fog and twinkling lights */}
       <div aria-hidden className="absolute inset-0 -z-10" style={{ background: 'var(--hero-veil)' }} />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-48" style={{ background: 'linear-gradient(180deg, transparent, rgb(var(--bg)))' }} />

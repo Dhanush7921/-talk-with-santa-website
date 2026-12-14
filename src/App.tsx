@@ -1,12 +1,12 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Atmosphere from './components/Atmosphere'
 import Booking from './components/Booking'
 import { BottomNav, Footer } from './components/Chrome'
 import Gallery from './components/Gallery'
+import Intro from './components/Intro'
 import { Features, Hero, Sales, Story, Ticker } from './components/Sections'
 import { useGlobalReveal } from './lib/hooks'
 
-const Intro = lazy(() => import('./components/Intro'))
 const INTRO_KEY = 'tws-intro-seen'
 
 function shouldPlayIntro() {
@@ -35,16 +35,16 @@ export default function App() {
     try { sessionStorage.setItem(INTRO_KEY, '1') } catch { /* storage unavailable */ }
     setIntro(false)
   }, [])
-  const replay = useCallback(() => { window.scrollTo({ top: 0 }); setIntro(true) }, [])
+  const replay = useCallback(() => { window.scrollTo({ top: 0, behavior: 'instant' }); setIntro(true) }, [])
 
   return (
     <>
       <a href="#main" className="sr-only z-[100] rounded-lg bg-card px-4 py-2 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      {intro && <Suspense fallback={<div className="fixed inset-0 z-[90] bg-[#1b0508]" />}><Intro onDone={done} /></Suspense>}
+      {intro && <Intro onDone={done} />}
       <Atmosphere />
       <main id="main">
         {/* hero video starts only after the intro has finished — never two videos at once */}
-        <Hero videoEnabled={!intro} />
+        <Hero videoEnabled={!intro} introActive={intro} />
         <Ticker />
         <Gallery />
         <Story />

@@ -31,7 +31,7 @@ test('no 3D / WebGL is used; snow is a 2D canvas that never blocks clicks', asyn
 })
 
 test('static assets, promo videos and posters are served', async ({ request }) => {
-  for (const p of ['robots.txt', 'sitemap.xml', 'og-image.jpg', 'video/promo-gift-reveal.mp4', 'video/promo-santa-answers.mp4', 'video/promo-gift-reveal-poster.webp', 'video/intro-1080p.mp4', 'img/bg-hero-1672.avif', 'img/santa-gold-1024.webp', 'posters/limited-santas-480.webp']) {
+  for (const p of ['robots.txt', 'sitemap.xml', 'og-image.jpg', 'video/promo-gift-reveal.mp4', 'video/promo-santa-answers.mp4', 'video/promo-gift-reveal-poster.webp', 'video/intro-720p30.mp4', 'video/intro-1080p30.mp4', 'video/intro-1080p60.mp4', 'video/intro-portrait-720p30.mp4', 'video/intro-portrait-1080p30.mp4', 'video/intro-poster.jpg', 'img/bg-hero-1672.avif', 'img/santa-gold-1024.webp', 'posters/limited-santas-480.webp']) {
     expect((await request.get(p)).status(), p).toBe(200)
   }
 })
@@ -108,6 +108,30 @@ test('intro plays once per session, can be skipped and replayed', async ({ page 
   await expect(page.getByTestId('intro')).toHaveCount(0)
   await page.getByRole('button', { name: /replay intro/i }).click()
   await expect(page.getByTestId('intro')).toBeVisible()
+})
+
+test('intro plays a rendition suited to the screen and hands over smoothly', async ({ page }) => {
+  await page.goto('./')
+  const v = page.getByTestId('intro-video')
+  await expect(v).toBeAttached()
+  const src = await v.getAttribute('src')
+  const vp = page.viewportSize()!
+  expect(src).toMatch(vp.height > vp.width ? /intro-portrait-(720|1080)p30\.mp4$/ : /intro-(720p30|1080p30|1080p60)\.mp4$/)
+  await expect.poll(() => v.evaluate((el: HTMLVideoElement) => el.currentTime), { timeout: 15000 }).toBeGreaterThan(0.5)
+  // hero entrance waits behind the intro
+  expect(await page.locator('#home').getAttribute('data-intro')).toBe('on')
+  await page.getByRole('button', { name: /skip intro/i }).click()
+  await expect(page.getByTestId('intro')).toBeHidden({ timeout: 12000 })
+  expect(await page.locator('#home').getAttribute('data-intro')).toBe('off')
+  await expect(page.locator('body')).not.toHaveClass(/no-scroll/)
+})
+
+test('intro falls back gracefully when the video cannot load', async ({ page }) => {
+  await page.route('**/video/intro-*.mp4', (r) => r.abort())
+  await page.goto('./')
+  await expect(page.getByTestId('intro-lite')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByTestId('intro')).toBeHidden({ timeout: 12000 })
+  await expect(page.locator('h1')).toBeVisible()
 })
 
 test('LIMITED SANTAS / HURRY UP is highlighted', async ({ page }) => {

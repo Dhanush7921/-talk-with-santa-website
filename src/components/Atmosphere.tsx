@@ -31,17 +31,23 @@ export default function Atmosphere() {
         sway: 6 + Math.random() * 22, a: kind === 0 ? 0.45 + depth * 0.4 : kind === 1 ? 0.45 : 0,
       }
     }
+    const target = () => {
+      const area = w * h, small = w < 768
+      return [Math.min(small ? 70 : 150, Math.round(area / 11000)), Math.min(small ? 90 : 200, Math.round(area / 8000)), small ? 10 : 22]
+    }
     const resize = () => {
+      const nw = window.innerWidth, nh = window.innerHeight
+      if (parts.length && nw === w && Math.abs(nh - h) < 140 && nh <= h) { h = Math.max(h, nh); return } // mobile toolbar collapse: keep canvas
       dpr = Math.min(1.5, window.devicePixelRatio || 1)
-      w = window.innerWidth; h = window.innerHeight
+      const sx = w ? nw / w : 1, sy = h ? nh / h : 1
+      w = nw; h = nh
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr)
       c.style.width = `${w}px`; c.style.height = `${h}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const area = w * h, small = w < 768
-      const flakes = Math.min(small ? 70 : 150, Math.round(area / 11000))
-      const dust = Math.min(small ? 90 : 200, Math.round(area / 8000))
-      const sparks = small ? 10 : 22
-      parts = [...Array.from({ length: flakes }, () => make(0)), ...Array.from({ length: dust }, () => make(1)), ...Array.from({ length: sparks }, () => make(2))]
+      parts.forEach((p) => { p.x *= sx; p.y *= sy }) // keep existing flakes where they are
+      const [fl, du, sp] = target()
+      const keep = (k: 0 | 1 | 2, n: number) => { const cur = parts.filter((p) => p.kind === k); return cur.length >= n ? cur.slice(0, n) : [...cur, ...Array.from({ length: n - cur.length }, () => make(k))] }
+      parts = [...keep(0, fl), ...keep(1, du), ...keep(2, sp)]
     }
     const draw = (t: number) => {
       ctx.clearRect(0, 0, w, h)

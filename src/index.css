@@ -82,7 +82,7 @@ html.dark {
 /* ───────── motion ───────── */
 @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
 .reveal { opacity: 0; }
-.reveal.in-view { animation: fadeInUp .8s var(--ease) both; animation-delay: var(--d, 0s); }
+.reveal.in-view { opacity: 1; animation: fadeInUp .8s var(--ease) backwards; animation-delay: var(--d, 0s); }
 @keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 @keyframes marquee-rev { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 .marquee { animation: marquee var(--dur, 60s) linear infinite; will-change: transform; backface-visibility: hidden; }
@@ -99,6 +99,10 @@ html.dark {
 @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes kenburns { from { transform: scale(1.1); } to { transform: scale(1.02); } }
 @keyframes gradient-pan { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+
+.hero-kenburns { animation: kenburns 2.4s var(--ease) both; }
+/* hold hero entrance animations until the intro hands over, then play them as it fades */
+#home[data-intro='on'] *, #home[data-intro='on'] .hero-kenburns { animation-play-state: paused !important; }
 
 .aurora-band { position: absolute; border-radius: 50%; filter: blur(42px); mix-blend-mode: screen; animation: aurora 14s ease-in-out infinite alternate; pointer-events: none; }
 .fog-band { position: absolute; left: -15%; width: 130%; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255, 228, 228, .28), transparent 70%); filter: blur(10px); animation: fog 30s ease-in-out infinite alternate; }

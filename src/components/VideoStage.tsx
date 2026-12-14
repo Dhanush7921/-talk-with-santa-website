@@ -93,7 +93,7 @@ const VideoStage = forwardRef<VideoStageHandle, { enabled: boolean }>(function V
               poster={asset(v.poster)}
               muted
               playsInline
-              preload={i === 0 ? 'auto' : 'metadata'}
+              preload={!enabled ? 'none' : i === idx ? 'auto' : 'metadata'}
               aria-hidden={i !== idx}
               data-testid={`promo-${v.id}`}
               onEnded={() => { if (i === idx) go(idx + 1) }}
