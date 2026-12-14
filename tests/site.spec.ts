@@ -31,7 +31,9 @@ test('no 3D / WebGL is used; snow is a 2D canvas that never blocks clicks', asyn
 })
 
 test('static assets, promo videos and posters are served', async ({ request }) => {
-  for (const p of ['robots.txt', 'sitemap.xml', 'og-image.jpg', 'video/promo-gift-reveal.mp4', 'video/promo-santa-answers.mp4', 'video/promo-gift-reveal-poster.webp', 'video/intro-720p30.mp4', 'video/intro-1080p30.mp4', 'video/intro-1080p60.mp4', 'video/intro-portrait-720p30.mp4', 'video/intro-portrait-1080p30.mp4', 'video/intro-poster.jpg', 'img/bg-hero-1672.avif', 'img/santa-gold-1024.webp', 'posters/limited-santas-480.webp']) {
+  // Under tierraautomation.in/santa/ the root site's robots.txt applies, so the sub-build ships none.
+  if (!/\/santa\/$/.test(process.env.SITE_URL || '')) expect((await request.get('robots.txt')).status()).toBe(200)
+  for (const p of ['sitemap.xml', 'og-image.jpg', 'video/promo-gift-reveal.mp4', 'video/promo-santa-answers.mp4', 'video/promo-gift-reveal-poster.webp', 'video/intro-720p30.mp4', 'video/intro-1080p30.mp4', 'video/intro-1080p60.mp4', 'video/intro-portrait-720p30.mp4', 'video/intro-portrait-1080p30.mp4', 'video/intro-poster.jpg', 'img/bg-hero-1672.avif', 'img/santa-gold-1024.webp', 'posters/limited-santas-480.webp']) {
     expect((await request.get(p)).status(), p).toBe(200)
   }
 })

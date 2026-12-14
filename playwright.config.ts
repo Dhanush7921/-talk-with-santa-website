@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const PORT = 4173
-const BASE = `http://localhost:${PORT}/-talk-with-santa-website/`
+// SITE_URL lets the same suite check another deployment, e.g. https://tierraautomation.in/santa/
+const BASE = process.env.SITE_URL || `http://localhost:${PORT}/-talk-with-santa-website/`
 const gl: string[] = []
 
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
     { name: 'tablet', use: { ...devices['Desktop Chrome'], viewport: { width: 820, height: 1180 }, hasTouch: true } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: {
+  webServer: process.env.SITE_URL ? undefined : {
     command: `npx vite preview --port ${PORT} --strictPort`,
     url: BASE,
     reuseExistingServer: !process.env.CI,
